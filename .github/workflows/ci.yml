@@ -24,7 +24,21 @@ jobs:
       - name: Set EVOLVE_PYTHON
         shell: bash
         run: echo "EVOLVE_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
+      - name: Python syntax check on benches and scripts
+        shell: bash
+        run: python -m py_compile examples/toy-bench/*.py examples/toy-bench/seed/*.py examples/tsp-bench/*.py examples/tsp-bench/seed/*.py examples/mol-neighbor-bench/*.py examples/mol-neighbor-bench/seed/*.py examples/plot_results.py
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
-      - name: Offline end-to-end smoke (mock LLM)
-        run: cargo run -p evolve-os --bin evolve -- run --mock-llm --islands 2 --iterations 10 --run-id ci-smoke --python "${{ env.EVOLVE_PYTHON }}"
+      - name: Offline end-to-end smoke + report (mock LLM)
+        run: |
+          cargo run -p evolve-os --bin evolve -- run --mock-llm --islands 2 --iterations 10 --db ci-smoke.db --run-id ci-smoke --python "${{ env.EVOLVE_PYTHON }}"
+          cargo run -p evolve-os --bin evolve -- report --db ci-smoke.db --run-id ci-smoke --max-budget-usd 0.50 --out ci-smoke.md
+      - name: Real Docker container sandbox integration tests (Linux)
+        if: runner.os == 'Linux'
+        env:
+          EVOLVE_TEST_CONTAINER: "1"
+        run: |
+          docker pull python:3.12-slim
+          cargo test -p evolveos-node-runtime --test container_node -- --nocapture
+          cargo run -p evolve-os --bin evolve -- run --sandbox container --mock-llm --islands 2 --iterations 3 --db ci-ctr.db --run-id ci-ctr
+          cargo run -p evolve-os --bin evolve -- audit --db ci-ctr.db --run-id ci-ctr --max-budget-usd 0.50
