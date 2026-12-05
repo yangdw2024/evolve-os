@@ -8,6 +8,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+/// Extension trait for execution nodes backed by content-addressed local snapshots.
+/// Defined in `node-runtime` so `core-contracts` stays frozen.
+pub trait SnapshotExecutionNode: ExecutionNode {
+    fn register_snapshot(&self, files: &BTreeMap<String, String>) -> Result<String, ContractError>;
+}
+
 #[derive(Debug, Clone)]
 pub struct LocalSandboxConfig {
     pub node_id: String,
@@ -58,11 +64,11 @@ struct VerifierOutput {
     policy_violation: Option<String>,
 }
 
-fn io_transient(ctx: &str, e: std::io::Error) -> ContractError {
+pub(crate) fn io_transient(ctx: &str, e: std::io::Error) -> ContractError {
     ContractError::NodeTransient(format!("{ctx}: {e}"))
 }
 
-fn truncate(text: &str, max: usize) -> String {
+pub(crate) fn truncate(text: &str, max: usize) -> String {
     if text.len() <= max {
         return text.to_string();
     }
@@ -73,7 +79,7 @@ fn truncate(text: &str, max: usize) -> String {
     format!("{}…[truncated]", &text[..cut])
 }
 
-fn path_allowed(path: &str, allowed: &[String]) -> bool {
+pub(crate) fn path_allowed(path: &str, allowed: &[String]) -> bool {
     allowed.iter().any(|a| {
         let a = a.trim().trim_end_matches('/');
         a == "*" || a == "." || path == a || path.starts_with(&format!("{a}/"))
@@ -81,7 +87,7 @@ fn path_allowed(path: &str, allowed: &[String]) -> bool {
 }
 
 /// Minimal environment: no inherited secrets (API keys etc.), private temp/home.
-fn base_env(scratch: &Path, allow_network: bool) -> Vec<(String, String)> {
+pub(crate) fn base_env(scratch: &Path, allow_network: bool) -> Vec<(String, String)> {
     let mut env = Vec::new();
     for key in ["PATH", "SYSTEMROOT", "PATHEXT", "COMSPEC", "WINDIR"] {
         if let Ok(v) = std::env::var(key) {
@@ -104,7 +110,7 @@ fn base_env(scratch: &Path, allow_network: bool) -> Vec<(String, String)> {
     env
 }
 
-fn write_files(dir: &Path, files: &BTreeMap<String, String>) -> Result<(), ContractError> {
+pub(crate) fn write_files(dir: &Path, files: &BTreeMap<String, String>) -> Result<(), ContractError> {
     for (rel, content) in files {
         let rel = validate_rel_path(rel)?;
         let path = dir.join(&rel);
@@ -116,7 +122,7 @@ fn write_files(dir: &Path, files: &BTreeMap<String, String>) -> Result<(), Contr
     Ok(())
 }
 
-fn read_tree(root: &Path) -> Result<BTreeMap<String, String>, ContractError> {
+pub(crate) fn read_tree(root: &Path) -> Result<BTreeMap<String, String>, ContractError> {
     fn walk(root: &Path, dir: &Path, out: &mut BTreeMap<String, String>) -> Result<(), ContractError> {
         for entry in fs::read_dir(dir).map_err(|e| io_transient("read snapshot dir", e))? {
             let entry = entry.map_err(|e| io_transient("read snapshot entry", e))?;
@@ -141,7 +147,7 @@ fn read_tree(root: &Path) -> Result<BTreeMap<String, String>, ContractError> {
 }
 
 /// Rejects symlinks (sandbox escape) and oversized outputs after the untrusted build.
-fn enforce_boundaries(dir: &Path, max_bytes: u64) -> Result<(), ContractError> {
+pub(crate) fn enforce_boundaries(dir: &Path, max_bytes: u64) -> Result<(), ContractError> {
     fn walk(dir: &Path, total: &mut u64, max: u64) -> Result<(), ContractError> {
         for entry in fs::read_dir(dir).map_err(|e| io_transient("scan sandbox", e))? {
             let entry = entry.map_err(|e| io_transient("scan sandbox entry", e))?;
@@ -170,7 +176,7 @@ fn enforce_boundaries(dir: &Path, max_bytes: u64) -> Result<(), ContractError> {
 }
 
 /// Copies the built artifact (minus bytecode caches) and marks every file read-only.
-fn copy_tree_readonly(src: &Path, dst: &Path) -> Result<(), ContractError> {
+pub(crate) fn copy_tree_readonly(src: &Path, dst: &Path) -> Result<(), ContractError> {
     fs::create_dir_all(dst).map_err(|e| io_transient("create artifact dir", e))?;
     for entry in fs::read_dir(src).map_err(|e| io_transient("read work dir", e))? {
         let entry = entry.map_err(|e| io_transient("read work entry", e))?;
@@ -198,7 +204,7 @@ fn copy_tree_readonly(src: &Path, dst: &Path) -> Result<(), ContractError> {
 }
 
 #[allow(clippy::permissions_set_readonly_false)]
-fn make_writable(dir: &Path) {
+pub(crate) fn make_writable(dir: &Path) {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -219,13 +225,13 @@ fn make_writable(dir: &Path) {
 }
 
 /// Per-evaluation sandbox directory, removed on drop.
-struct SandboxDir {
-    path: PathBuf,
+pub(crate) struct SandboxDir {
+    pub(crate) path: PathBuf,
     keep: bool,
 }
 
 impl SandboxDir {
-    fn create(root: &Path, candidate_id: &str, keep: bool) -> Result<Self, ContractError> {
+    pub(crate) fn create(root: &Path, candidate_id: &str, keep: bool) -> Result<Self, ContractError> {
         let safe: String = candidate_id
             .chars()
             .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
@@ -237,7 +243,7 @@ impl SandboxDir {
         Ok(Self { path, keep })
     }
 
-    fn sub(&self, name: &str) -> Result<PathBuf, ContractError> {
+    pub(crate) fn sub(&self, name: &str) -> Result<PathBuf, ContractError> {
         let p = self.path.join(name);
         fs::create_dir_all(&p).map_err(|e| io_transient("create sandbox subdir", e))?;
         Ok(p)
@@ -251,6 +257,142 @@ impl Drop for SandboxDir {
             let _ = fs::remove_dir_all(&self.path);
         }
     }
+}
+
+pub(crate) fn register_snapshot_in(
+    snapshot_root: &Path,
+    files: &BTreeMap<String, String>,
+) -> Result<String, ContractError> {
+    let mut normalized = BTreeMap::new();
+    for (k, v) in files {
+        normalized.insert(validate_rel_path(k)?, v.clone());
+    }
+    let sha = files_sha256(&normalized);
+    let dir = snapshot_root.join(&sha);
+    if dir.is_dir() {
+        return Ok(sha);
+    }
+    let tmp = snapshot_root.join(format!(".tmp-{}", uuid::Uuid::new_v4().simple()));
+    fs::create_dir_all(&tmp).map_err(|e| io_transient("create snapshot tmp", e))?;
+    write_files(&tmp, &normalized)?;
+    if fs::rename(&tmp, &dir).is_err() {
+        let _ = fs::remove_dir_all(&tmp);
+        if !dir.is_dir() {
+            return Err(ContractError::NodeTransient(format!("failed to publish snapshot {sha}")));
+        }
+    }
+    Ok(sha)
+}
+
+pub(crate) fn load_snapshot_from(
+    snapshot_root: &Path,
+    sha: &str,
+) -> Result<BTreeMap<String, String>, ContractError> {
+    if sha.len() != 64 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(ContractError::NotFound(format!("invalid snapshot id `{sha}`")));
+    }
+    let dir = snapshot_root.join(sha);
+    if !dir.is_dir() {
+        return Err(ContractError::NotFound(format!("snapshot {sha} not registered")));
+    }
+    read_tree(&dir)
+}
+
+pub(crate) fn failure_mark(
+    max_feedback_bytes: usize,
+    candidate_id: &str,
+    verifier: &VerifierSpec,
+    sha: &str,
+    cell: &str,
+    feedback: String,
+) -> Mark {
+    Mark {
+        candidate_id: candidate_id.to_string(),
+        verifier_id: verifier.verifier_id.clone(),
+        passed: false,
+        primary_score: 0.0,
+        metrics: BTreeMap::new(),
+        cell_key: cell.to_string(),
+        is_holdout: verifier.is_holdout,
+        artifact_sha256: sha.to_string(),
+        public_feedback: if verifier.is_holdout {
+            None
+        } else {
+            Some(truncate(&feedback, max_feedback_bytes))
+        },
+    }
+}
+
+pub(crate) fn mark_from_output(
+    max_feedback_bytes: usize,
+    candidate_id: &str,
+    verifier: &VerifierSpec,
+    sha: &str,
+    out: ProcOutcome,
+) -> Result<Mark, ContractError> {
+    let holdout = verifier.is_holdout;
+    let parsed = out
+        .stdout
+        .lines()
+        .rev()
+        .find(|l| !l.trim().is_empty())
+        .ok_or_else(|| "verifier produced no stdout".to_string())
+        .and_then(|line| {
+            serde_json::from_str::<VerifierOutput>(line.trim())
+                .map_err(|e| format!("verifier stdout is not valid metrics JSON: {e}"))
+        });
+
+    let v = match parsed {
+        Ok(v) => v,
+        Err(why) => {
+            if out.code == Some(137) {
+                return Err(ContractError::PolicyViolation(
+                    "sandbox process killed with exit 137 (OOM or SIGKILL)".into(),
+                ));
+            }
+            let fb = format!("{why} (exit {:?})\n{}", out.code, out.stderr);
+            return Ok(failure_mark(max_feedback_bytes, candidate_id, verifier, sha, "verifier_error", fb));
+        }
+    };
+
+    if v.timeout {
+        return Err(ContractError::PolicyViolation(
+            "candidate exceeded its wall-clock limit inside the verifier".into(),
+        ));
+    }
+    if let Some(reason) = v.policy_violation {
+        return Err(ContractError::PolicyViolation(if holdout {
+            "holdout verifier reported a policy violation".into()
+        } else {
+            reason
+        }));
+    }
+    if !v.primary_score.is_finite() || v.metrics.values().any(|m| !m.is_finite()) {
+        return Ok(failure_mark(
+            max_feedback_bytes,
+            candidate_id,
+            verifier,
+            sha,
+            "verifier_error",
+            "non-finite metric".into(),
+        ));
+    }
+
+    Ok(Mark {
+        candidate_id: candidate_id.to_string(),
+        verifier_id: verifier.verifier_id.clone(),
+        passed: v.passed && out.success,
+        primary_score: v.primary_score,
+        metrics: v.metrics,
+        cell_key: v.cell_key.unwrap_or_else(|| "default".into()),
+        is_holdout: holdout,
+        artifact_sha256: sha.to_string(),
+        public_feedback: if holdout {
+            None
+        } else {
+            v.feedback.map(|f| truncate(&f, max_feedback_bytes))
+        },
+    })
 }
 
 impl LocalSandboxNode {
@@ -270,58 +412,15 @@ impl LocalSandboxNode {
 
     /// Stores an immutable snapshot and returns its content address (used as `base_commit_sha`).
     pub fn register_snapshot(&self, files: &BTreeMap<String, String>) -> Result<String, ContractError> {
-        let mut normalized = BTreeMap::new();
-        for (k, v) in files {
-            normalized.insert(validate_rel_path(k)?, v.clone());
-        }
-        let sha = files_sha256(&normalized);
-        let dir = self.cfg.snapshot_root.join(&sha);
-        if dir.is_dir() {
-            return Ok(sha);
-        }
-        let tmp = self
-            .cfg
-            .snapshot_root
-            .join(format!(".tmp-{}", uuid::Uuid::new_v4().simple()));
-        fs::create_dir_all(&tmp).map_err(|e| io_transient("create snapshot tmp", e))?;
-        write_files(&tmp, &normalized)?;
-        if fs::rename(&tmp, &dir).is_err() {
-            // Lost a race with an identical snapshot: content-addressed, so just discard ours.
-            let _ = fs::remove_dir_all(&tmp);
-            if !dir.is_dir() {
-                return Err(ContractError::NodeTransient(format!("failed to publish snapshot {sha}")));
-            }
-        }
-        Ok(sha)
+        register_snapshot_in(&self.cfg.snapshot_root, files)
     }
 
     pub fn load_snapshot(&self, sha: &str) -> Result<BTreeMap<String, String>, ContractError> {
-        if sha.len() != 64 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
-            return Err(ContractError::NotFound(format!("invalid snapshot id `{sha}`")));
-        }
-        let dir = self.cfg.snapshot_root.join(sha);
-        if !dir.is_dir() {
-            return Err(ContractError::NotFound(format!("snapshot {sha} not registered")));
-        }
-        read_tree(&dir)
+        load_snapshot_from(&self.cfg.snapshot_root, sha)
     }
 
     fn failure_mark(&self, candidate_id: &str, verifier: &VerifierSpec, sha: &str, cell: &str, feedback: String) -> Mark {
-        Mark {
-            candidate_id: candidate_id.to_string(),
-            verifier_id: verifier.verifier_id.clone(),
-            passed: false,
-            primary_score: 0.0,
-            metrics: BTreeMap::new(),
-            cell_key: cell.to_string(),
-            is_holdout: verifier.is_holdout,
-            artifact_sha256: sha.to_string(),
-            public_feedback: if verifier.is_holdout {
-                None
-            } else {
-                Some(truncate(&feedback, self.cfg.max_feedback_bytes))
-            },
-        }
+        failure_mark(self.cfg.max_feedback_bytes, candidate_id, verifier, sha, cell, feedback)
     }
 
     fn mark_from_output(
@@ -331,59 +430,13 @@ impl LocalSandboxNode {
         sha: &str,
         out: ProcOutcome,
     ) -> Result<Mark, ContractError> {
-        let holdout = verifier.is_holdout;
-        let parsed = out
-            .stdout
-            .lines()
-            .rev()
-            .find(|l| !l.trim().is_empty())
-            .ok_or_else(|| "verifier produced no stdout".to_string())
-            .and_then(|line| {
-                serde_json::from_str::<VerifierOutput>(line.trim())
-                    .map_err(|e| format!("verifier stdout is not valid metrics JSON: {e}"))
-            });
+        mark_from_output(self.cfg.max_feedback_bytes, candidate_id, verifier, sha, out)
+    }
+}
 
-        let v = match parsed {
-            Ok(v) => v,
-            Err(why) => {
-                // `out.stderr` is always empty for holdout (stderr was never captured).
-                let fb = format!("{why} (exit {:?})\n{}", out.code, out.stderr);
-                return Ok(self.failure_mark(candidate_id, verifier, sha, "verifier_error", fb));
-            }
-        };
-
-        if v.timeout {
-            return Err(ContractError::PolicyViolation(
-                "candidate exceeded its wall-clock limit inside the verifier".into(),
-            ));
-        }
-        if let Some(reason) = v.policy_violation {
-            return Err(ContractError::PolicyViolation(if holdout {
-                "holdout verifier reported a policy violation".into()
-            } else {
-                reason
-            }));
-        }
-        if !v.primary_score.is_finite() || v.metrics.values().any(|m| !m.is_finite()) {
-            return Ok(self.failure_mark(candidate_id, verifier, sha, "verifier_error", "non-finite metric".into()));
-        }
-
-        Ok(Mark {
-            candidate_id: candidate_id.to_string(),
-            verifier_id: verifier.verifier_id.clone(),
-            passed: v.passed && out.success,
-            primary_score: v.primary_score,
-            metrics: v.metrics,
-            cell_key: v.cell_key.unwrap_or_else(|| "default".into()),
-            is_holdout: holdout,
-            artifact_sha256: sha.to_string(),
-            // Holdout: verifier-provided feedback is dropped unconditionally.
-            public_feedback: if holdout {
-                None
-            } else {
-                v.feedback.map(|f| truncate(&f, self.cfg.max_feedback_bytes))
-            },
-        })
+impl SnapshotExecutionNode for LocalSandboxNode {
+    fn register_snapshot(&self, files: &BTreeMap<String, String>) -> Result<String, ContractError> {
+        LocalSandboxNode::register_snapshot(self, files)
     }
 }
 
