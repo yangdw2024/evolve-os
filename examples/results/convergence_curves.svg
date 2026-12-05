@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 620" width="1040" height="620" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="1040" height="620" fill="#ffffff"/>
+<text x="520" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">evolve-os v0.2.0 — Reproducible Real-LLM Multi-Island MAP-Elites + Holdout Benchmarks</text>
+<rect x="72" y="74" width="425" height="200" fill="#fafbfc" stroke="#d0d7de" rx="4"/>
+<text x="284" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Bench 1: Euclidean TSP Heuristic (Real LLM)</text>
+<text x="284" y="68" text-anchor="middle" font-size="10.5" fill="#57606a">Seed 0.313 -&gt; Best Train 1.201 | Holdout 1.216</text>
+<text x="284" y="304" text-anchor="middle" font-size="10.5" fill="#57606a">Evaluated Candidate # (2 Islands)</text>
+<text x="30" y="174" text-anchor="middle" font-size="10.5" fill="#57606a" transform="rotate(-90 30 174)">Primary Score (NN Ratio - 0.0002*LOC)</text>
+<line x1="72" y1="274.0" x2="497" y2="274.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="66" y="277.5" text-anchor="end" font-size="9.5" fill="#57606a">0.251</text>
+<line x1="72" y1="224.0" x2="497" y2="224.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="66" y="227.5" text-anchor="end" font-size="9.5" fill="#57606a">0.511</text>
+<line x1="72" y1="174.0" x2="497" y2="174.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="66" y="177.5" text-anchor="end" font-size="9.5" fill="#57606a">0.770</text>
+<line x1="72" y1="124.0" x2="497" y2="124.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="66" y="127.5" text-anchor="end" font-size="9.5" fill="#57606a">1.029</text>
+<line x1="72" y1="74.0" x2="497" y2="74.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="66" y="77.5" text-anchor="end" font-size="9.5" fill="#57606a">1.288</text>
+<text x="72.0" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">1</text>
+<text x="149.3" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">3</text>
+<text x="226.5" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">5</text>
+<text x="303.8" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">7</text>
+<text x="381.1" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">9</text>
+<text x="458.4" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">11</text>
+<polyline fill="none" stroke="#1f6feb" stroke-width="2.2" points="72.0,262.2 110.6,262.2 110.6,262.2 149.3,262.2 149.3,92.1 187.9,92.1 187.9,92.1 226.5,92.1 226.5,91.6 265.2,91.6 265.2,91.1 303.8,91.1 303.8,90.8 342.5,90.8 342.5,90.8 381.1,90.8 381.1,90.8 419.7,90.8 419.7,90.8 458.4,90.8 458.4,90.8 497.0,90.8 497.0,90.8"/>
+<circle cx="72.0" cy="262.2" r="3.6" fill="#2ea043"/>
+<circle cx="110.6" cy="262.2" r="3.6" fill="#2ea043"/>
+<circle cx="149.3" cy="92.1" r="3.6" fill="#2ea043"/>
+<circle cx="187.9" cy="92.1" r="3.6" fill="#2ea043"/>
+<circle cx="226.5" cy="91.6" r="3.6" fill="#2ea043"/>
+<circle cx="265.2" cy="91.1" r="3.6" fill="#2ea043"/>
+<circle cx="303.8" cy="90.8" r="3.6" fill="#2ea043"/>
+<circle cx="342.5" cy="93.0" r="3.6" fill="#2ea043"/>
+<circle cx="381.1" cy="91.1" r="3.6" fill="#2ea043"/>
+<circle cx="419.7" cy="90.9" r="3.6" fill="#2ea043"/>
+<circle cx="458.4" cy="91.0" r="3.6" fill="#2ea043"/>
+<circle cx="497.0" cy="91.2" r="3.6" fill="#2ea043"/>
+<circle cx="72.0" cy="268.6" r="6.2" fill="none" stroke="#8250df" stroke-width="1.8"/>
+<circle cx="149.3" cy="90.0" r="6.2" fill="none" stroke="#8250df" stroke-width="1.8"/>
+<circle cx="226.5" cy="89.9" r="6.2" fill="none" stroke="#8250df" stroke-width="1.8"/>
+<circle cx="265.2" cy="89.5" r="6.2" fill="none" stroke="#8250df" stroke-width="1.8"/>
+<circle cx="303.8" cy="88.1" r="6.2" fill="none" stroke="#8250df" stroke-width="1.8"/>
+<rect x="339" y="218" width="152" height="50" fill="#ffffff" fill-opacity="0.92" stroke="#d0d7de" rx="3"/>
+<line x1="347" y1="232" x2="363" y2="232" stroke="#1f6feb" stroke-width="2.2"/><text x="369" y="235" font-size="9" fill="#1f2328">Best active (Train)</text>
+<circle cx="355" cy="246" r="3.3" fill="#2ea043"/><text x="369" y="249" font-size="9" fill="#1f2328">Train pass</text>
+<circle cx="355" cy="260" r="4.8" fill="none" stroke="#8250df" stroke-width="1.6"/><text x="369" y="263" font-size="9" fill="#1f2328">Holdout verified</text>
+<rect x="72" y="365" width="425" height="200" fill="#fafbfc" stroke="#d0d7de" rx="4"/>
+<text x="284" y="345" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Real LLM Cost Curve (Total $0.0509 / $0.50 cap)</text>
+<text x="284" y="359" text-anchor="middle" font-size="10.5" fill="#57606a">11 settled calls (blue=Fast, magenta=Strong)</text>
+<text x="284" y="595" text-anchor="middle" font-size="10.5" fill="#57606a">Settled LLM Call #</text>
+<text x="30" y="465" text-anchor="middle" font-size="10.5" fill="#57606a" transform="rotate(-90 30 465)">Cumulative Cost (USD)</text>
+<line x1="72" y1="565.0" x2="497" y2="565.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="66" y="568.5" text-anchor="end" font-size="9.5" fill="#57606a">0.000</text>
+<line x1="72" y1="515.0" x2="497" y2="515.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="66" y="518.5" text-anchor="end" font-size="9.5" fill="#57606a">0.014</text>
+<line x1="72" y1="465.0" x2="497" y2="465.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="66" y="468.5" text-anchor="end" font-size="9.5" fill="#57606a">0.028</text>
+<line x1="72" y1="415.0" x2="497" y2="415.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="66" y="418.5" text-anchor="end" font-size="9.5" fill="#57606a">0.043</text>
+<line x1="72" y1="365.0" x2="497" y2="365.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="66" y="368.5" text-anchor="end" font-size="9.5" fill="#57606a">0.057</text>
+<text x="72.0" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">1</text>
+<text x="114.5" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">2</text>
+<text x="157.0" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">3</text>
+<text x="199.5" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">4</text>
+<text x="242.0" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">5</text>
+<text x="284.5" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">6</text>
+<text x="327.0" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">7</text>
+<text x="369.5" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">8</text>
+<text x="412.0" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">9</text>
+<text x="454.5" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">10</text>
+<text x="497.0" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">11</text>
+<polyline fill="none" stroke="#24292f" stroke-width="1.8" points="72.0,559.8 114.5,553.0 157.0,547.5 199.5,541.2 242.0,526.8 284.5,509.0 327.0,458.1 369.5,454.2 412.0,446.5 454.5,392.6 497.0,386.4"/>
+<circle cx="72.0" cy="559.8" r="3.8" fill="#0969da"/>
+<circle cx="114.5" cy="553.0" r="3.8" fill="#0969da"/>
+<circle cx="157.0" cy="547.5" r="3.8" fill="#0969da"/>
+<circle cx="199.5" cy="541.2" r="3.8" fill="#0969da"/>
+<circle cx="242.0" cy="526.8" r="3.8" fill="#0969da"/>
+<circle cx="284.5" cy="509.0" r="3.8" fill="#0969da"/>
+<circle cx="327.0" cy="458.1" r="3.8" fill="#bf3989"/>
+<circle cx="369.5" cy="454.2" r="3.8" fill="#0969da"/>
+<circle cx="412.0" cy="446.5" r="3.8" fill="#0969da"/>
+<circle cx="454.5" cy="392.6" r="3.8" fill="#bf3989"/>
+<circle cx="497.0" cy="386.4" r="3.8" fill="#0969da"/>
+<rect x="585" y="74" width="425" height="200" fill="#fafbfc" stroke="#d0d7de" rx="4"/>
+<text x="797" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Bench 2: Toy Classifier (Real LLM)</text>
+<text x="797" y="68" text-anchor="middle" font-size="10.5" fill="#57606a">Seed 0.798 -&gt; Best Train 0.999 | Holdout 0.999</text>
+<text x="797" y="304" text-anchor="middle" font-size="10.5" fill="#57606a">Evaluated Candidate # (2 Islands)</text>
+<text x="543" y="174" text-anchor="middle" font-size="10.5" fill="#57606a" transform="rotate(-90 543 174)">Primary Score (Accuracy - 0.001*LOC)</text>
+<line x1="585" y1="274.0" x2="1010" y2="274.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="579" y="277.5" text-anchor="end" font-size="9.5" fill="#57606a">0.716</text>
+<line x1="585" y1="224.0" x2="1010" y2="224.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="579" y="227.5" text-anchor="end" font-size="9.5" fill="#57606a">0.802</text>
+<line x1="585" y1="174.0" x2="1010" y2="174.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="579" y="177.5" text-anchor="end" font-size="9.5" fill="#57606a">0.888</text>
+<line x1="585" y1="124.0" x2="1010" y2="124.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="579" y="127.5" text-anchor="end" font-size="9.5" fill="#57606a">0.973</text>
+<line x1="585" y1="74.0" x2="1010" y2="74.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="579" y="77.5" text-anchor="end" font-size="9.5" fill="#57606a">1.059</text>
+<text x="585.0" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">1</text>
+<text x="662.3" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">3</text>
+<text x="739.5" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">5</text>
+<text x="816.8" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">7</text>
+<text x="894.1" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">9</text>
+<text x="971.4" y="288" text-anchor="middle" font-size="9.5" fill="#57606a">11</text>
+<polyline fill="none" stroke="#1f6feb" stroke-width="2.2" points="585.0,226.4 623.6,226.4 623.6,226.4 662.3,226.4 662.3,109.6 700.9,109.6 700.9,109.6 739.5,109.6 739.5,109.6 778.2,109.6 778.2,109.6 816.8,109.6 816.8,109.6 855.5,109.6 855.5,109.6 894.1,109.6 894.1,109.6 932.7,109.6 932.7,109.6 971.4,109.6 971.4,109.6 1010.0,109.6 1010.0,109.0"/>
+<circle cx="585.0" cy="226.4" r="3.6" fill="#2ea043"/>
+<circle cx="623.6" cy="226.4" r="3.6" fill="#2ea043"/>
+<circle cx="662.3" cy="109.6" r="3.6" fill="#2ea043"/>
+<circle cx="700.9" cy="109.6" r="3.6" fill="#2ea043"/>
+<circle cx="739.5" cy="109.6" r="3.6" fill="#2ea043"/>
+<circle cx="778.2" cy="109.6" r="3.6" fill="#2ea043"/>
+<circle cx="816.8" cy="109.6" r="3.6" fill="#2ea043"/>
+<circle cx="855.5" cy="109.6" r="3.6" fill="#2ea043"/>
+<circle cx="894.1" cy="109.6" r="3.6" fill="#2ea043"/>
+<circle cx="932.7" cy="109.6" r="3.6" fill="#2ea043"/>
+<circle cx="971.4" cy="109.6" r="3.6" fill="#2ea043"/>
+<circle cx="1010.0" cy="109.0" r="3.6" fill="#2ea043"/>
+<circle cx="585.0" cy="227.5" r="6.2" fill="none" stroke="#8250df" stroke-width="1.8"/>
+<circle cx="662.3" cy="109.6" r="6.2" fill="none" stroke="#8250df" stroke-width="1.8"/>
+<circle cx="1010.0" cy="109.0" r="6.2" fill="none" stroke="#8250df" stroke-width="1.8"/>
+<rect x="852" y="218" width="152" height="50" fill="#ffffff" fill-opacity="0.92" stroke="#d0d7de" rx="3"/>
+<line x1="860" y1="232" x2="876" y2="232" stroke="#1f6feb" stroke-width="2.2"/><text x="882" y="235" font-size="9" fill="#1f2328">Best active (Train)</text>
+<circle cx="868" cy="246" r="3.3" fill="#2ea043"/><text x="882" y="249" font-size="9" fill="#1f2328">Train pass</text>
+<circle cx="868" cy="260" r="4.8" fill="none" stroke="#8250df" stroke-width="1.6"/><text x="882" y="263" font-size="9" fill="#1f2328">Holdout verified</text>
+<rect x="585" y="365" width="425" height="200" fill="#fafbfc" stroke="#d0d7de" rx="4"/>
+<text x="797" y="345" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Real LLM Cost Curve (Total $0.0378 / $0.50 cap)</text>
+<text x="797" y="359" text-anchor="middle" font-size="10.5" fill="#57606a">10 settled calls (blue=Fast, magenta=Strong)</text>
+<text x="797" y="595" text-anchor="middle" font-size="10.5" fill="#57606a">Settled LLM Call #</text>
+<text x="543" y="465" text-anchor="middle" font-size="10.5" fill="#57606a" transform="rotate(-90 543 465)">Cumulative Cost (USD)</text>
+<line x1="585" y1="565.0" x2="1010" y2="565.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="579" y="568.5" text-anchor="end" font-size="9.5" fill="#57606a">0.000</text>
+<line x1="585" y1="515.0" x2="1010" y2="515.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="579" y="518.5" text-anchor="end" font-size="9.5" fill="#57606a">0.011</text>
+<line x1="585" y1="465.0" x2="1010" y2="465.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="579" y="468.5" text-anchor="end" font-size="9.5" fill="#57606a">0.021</text>
+<line x1="585" y1="415.0" x2="1010" y2="415.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="579" y="418.5" text-anchor="end" font-size="9.5" fill="#57606a">0.032</text>
+<line x1="585" y1="365.0" x2="1010" y2="365.0" stroke="#e6ebf1" stroke-dasharray="3,3"/>
+<text x="579" y="368.5" text-anchor="end" font-size="9.5" fill="#57606a">0.042</text>
+<text x="585.0" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">1</text>
+<text x="632.2" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">2</text>
+<text x="679.4" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">3</text>
+<text x="726.7" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">4</text>
+<text x="773.9" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">5</text>
+<text x="821.1" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">6</text>
+<text x="868.3" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">7</text>
+<text x="915.6" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">8</text>
+<text x="962.8" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">9</text>
+<text x="1010.0" y="579" text-anchor="middle" font-size="9.5" fill="#57606a">10</text>
+<polyline fill="none" stroke="#24292f" stroke-width="1.8" points="585.0,552.8 632.2,538.1 679.4,536.7 726.7,535.2 773.9,516.3 821.1,484.2 868.3,464.3 915.6,448.5 962.8,420.6 1010.0,386.4"/>
+<circle cx="585.0" cy="552.8" r="3.8" fill="#0969da"/>
+<circle cx="632.2" cy="538.1" r="3.8" fill="#0969da"/>
+<circle cx="679.4" cy="536.7" r="3.8" fill="#0969da"/>
+<circle cx="726.7" cy="535.2" r="3.8" fill="#0969da"/>
+<circle cx="773.9" cy="516.3" r="3.8" fill="#bf3989"/>
+<circle cx="821.1" cy="484.2" r="3.8" fill="#bf3989"/>
+<circle cx="868.3" cy="464.3" r="3.8" fill="#0969da"/>
+<circle cx="915.6" cy="448.5" r="3.8" fill="#0969da"/>
+<circle cx="962.8" cy="420.6" r="3.8" fill="#bf3989"/>
+<circle cx="1010.0" cy="386.4" r="3.8" fill="#bf3989"/>
+</svg>
