@@ -6,5 +6,5 @@ mod store;
 #[cfg(test)]
 mod tests;
 
-pub use ops::{AuditReport, CurvePoint};
+pub use ops::{AuditReport, CandidateDetail, CostPoint, CurvePoint, HoldoutPoint, RunReportData};
 pub use store::SqliteLedgerStore;

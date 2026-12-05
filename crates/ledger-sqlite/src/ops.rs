@@ -2,8 +2,8 @@
 //! audit events, holdout-driven blacklisting/rollback, and DB consistency audit.
 //! These do NOT change any frozen `core-contracts` trait.
 
-use crate::store::{map_sqlite_err, now_unix_ms, SqliteLedgerStore};
-use core_contracts::{ContractError, MicroUsd};
+use crate::store::{decode_payload, map_sqlite_err, now_unix_ms, SqliteLedgerStore};
+use core_contracts::{ArtifactPayload, ContractError, MicroUsd};
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -40,6 +40,47 @@ pub struct CurvePoint {
     pub primary_score: f64,
     pub best_so_far: f64,
     pub status: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct HoldoutPoint {
+    pub seq: i64,
+    pub candidate_id: String,
+    pub passed: bool,
+    pub primary_score: f64,
+    pub status: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CostPoint {
+    pub call_index: usize,
+    pub model_id: String,
+    pub tier: String,
+    pub prompt_tokens: i64,
+    pub completion_tokens: i64,
+    pub cost_micro_usd: MicroUsd,
+    pub cumulative_micro_usd: MicroUsd,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CandidateDetail {
+    pub candidate_id: String,
+    pub island_id: u32,
+    pub train_score: f64,
+    pub holdout_score: Option<f64>,
+    pub holdout_passed: Option<bool>,
+    pub metrics: BTreeMap<String, f64>,
+    pub payload: ArtifactPayload,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RunReportData {
+    pub run_id: String,
+    pub audit: AuditReport,
+    pub holdout_curve: Vec<HoldoutPoint>,
+    pub cost_curve: Vec<CostPoint>,
+    pub seed: Option<CandidateDetail>,
+    pub best: Option<CandidateDetail>,
 }
 
 fn count(conn: &Connection, sql: &str, p: impl rusqlite::Params) -> Result<i64, ContractError> {
@@ -296,6 +337,155 @@ impl SqliteLedgerStore {
             }
             r.violations = v;
             Ok(r)
+        })
+        .await
+    }
+
+    /// Collects full reproducible experiment data for `evolve report --run-id ...`.
+    pub async fn run_report_data(
+        &self,
+        run_id: &str,
+        run_limit: Option<MicroUsd>,
+    ) -> Result<RunReportData, ContractError> {
+        let audit = self.audit(run_id, run_limit).await?;
+        let run_id_owned = run_id.to_string();
+        self.with_conn(move |conn| {
+            let mut holdout_curve = Vec::new();
+            {
+                let mut stmt = conn
+                    .prepare(
+                        "SELECT m.id, m.candidate_id, m.passed, m.primary_score, c.status
+                         FROM marks m JOIN candidates c ON c.id = m.candidate_id
+                         WHERE m.is_holdout = 1 AND m.candidate_id LIKE ?1 || '-%'
+                         ORDER BY m.id",
+                    )
+                    .map_err(map_sqlite_err)?;
+                let rows = stmt
+                    .query_map(params![&run_id_owned], |row| {
+                        Ok(HoldoutPoint {
+                            seq: row.get(0)?,
+                            candidate_id: row.get(1)?,
+                            passed: row.get::<_, i64>(2)? == 1,
+                            primary_score: row.get(3)?,
+                            status: row.get(4)?,
+                        })
+                    })
+                    .map_err(map_sqlite_err)?;
+                for row in rows {
+                    holdout_curve.push(row.map_err(map_sqlite_err)?);
+                }
+            }
+
+            let mut cost_curve = Vec::new();
+            {
+                let mut stmt = conn
+                    .prepare(
+                        "SELECT COALESCE(json_extract(payload_json, '$.model_id'), '?'),
+                                COALESCE(model_tier, '?'), prompt_tokens, completion_tokens, cost_micro_usd
+                         FROM ledger_events
+                         WHERE run_id = ?1 AND event_type = 'llm_call'
+                         ORDER BY seq_id",
+                    )
+                    .map_err(map_sqlite_err)?;
+                let rows = stmt
+                    .query_map(params![&run_id_owned], |row| {
+                        Ok((
+                            row.get::<_, String>(0)?,
+                            row.get::<_, String>(1)?,
+                            row.get::<_, i64>(2)?,
+                            row.get::<_, i64>(3)?,
+                            row.get::<_, i64>(4)?,
+                        ))
+                    })
+                    .map_err(map_sqlite_err)?;
+                let mut cum: MicroUsd = 0;
+                for (idx, row) in rows.enumerate() {
+                    let (model_id, tier, pt, ct, cost) = row.map_err(map_sqlite_err)?;
+                    cum = cum.saturating_add(cost);
+                    cost_curve.push(CostPoint {
+                        call_index: idx + 1,
+                        model_id,
+                        tier,
+                        prompt_tokens: pt,
+                        completion_tokens: ct,
+                        cost_micro_usd: cost,
+                        cumulative_micro_usd: cum,
+                    });
+                }
+            }
+
+            let load_detail = |cid: &str| -> Result<CandidateDetail, ContractError> {
+                let (island_id, media_type, blob_bytes): (i64, String, Vec<u8>) = conn
+                    .query_row(
+                        "SELECT c.island_id, b.media_type, b.content
+                         FROM candidates c JOIN artifact_blobs b ON b.sha256 = c.blob_sha256
+                         WHERE c.id = ?1",
+                        params![cid],
+                        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                    )
+                    .map_err(map_sqlite_err)?;
+                let (train_score, metrics_json): (f64, String) = conn
+                    .query_row(
+                        "SELECT primary_score, metrics_json FROM marks
+                         WHERE candidate_id = ?1 AND is_holdout = 0 ORDER BY id DESC LIMIT 1",
+                        params![cid],
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .map_err(map_sqlite_err)?;
+                let holdout: Option<(f64, i64)> = conn
+                    .query_row(
+                        "SELECT primary_score, passed FROM marks
+                         WHERE candidate_id = ?1 AND is_holdout = 1 ORDER BY id DESC LIMIT 1",
+                        params![cid],
+                        |r| Ok((r.get(0)?, r.get(1)?)),
+                    )
+                    .optional()
+                    .map_err(map_sqlite_err)?;
+                let metrics: BTreeMap<String, f64> = serde_json::from_str(&metrics_json)
+                    .map_err(|e| ContractError::Internal(format!("deserialize metrics: {e}")))?;
+                let payload = decode_payload(&media_type, &blob_bytes)?;
+                Ok(CandidateDetail {
+                    candidate_id: cid.to_string(),
+                    island_id: island_id as u32,
+                    train_score,
+                    holdout_score: holdout.map(|(s, _)| s),
+                    holdout_passed: holdout.map(|(_, p)| p == 1),
+                    metrics,
+                    payload,
+                })
+            };
+
+            let seed_id: Option<String> = conn
+                .query_row(
+                    "SELECT id FROM candidates WHERE id = ?1 || '-seed-i0' LIMIT 1",
+                    params![&run_id_owned],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(map_sqlite_err)?;
+            let best_id: Option<String> = conn
+                .query_row(
+                    "SELECT m.candidate_id
+                     FROM marks m JOIN candidates c ON c.id = m.candidate_id
+                     WHERE m.is_holdout = 0 AND m.passed = 1 AND c.status = 'active'
+                       AND m.candidate_id LIKE ?1 || '-%'
+                     ORDER BY m.primary_score DESC, m.id ASC LIMIT 1",
+                    params![&run_id_owned],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(map_sqlite_err)?;
+
+            let seed = seed_id.as_deref().map(load_detail).transpose()?;
+            let best = best_id.as_deref().map(load_detail).transpose()?;
+            Ok(RunReportData {
+                run_id: run_id_owned,
+                audit,
+                holdout_curve,
+                cost_curve,
+                seed,
+                best,
+            })
         })
         .await
     }
