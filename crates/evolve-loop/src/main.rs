@@ -1,14 +1,17 @@
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 use core_contracts::{BudgetLedger, LlmClient};
 use evolve_loop::money::{format_usd, parse_usd};
+use evolve_loop::report::render_markdown;
 use evolve_loop::setup::{
-    engine_config, load_bench, materialize_embedded_toy_bench, toy_node, DEFAULT_BUDGET_CAP_MICRO_USD,
+    container_node, engine_config, load_bench, materialize_embedded_toy_bench, toy_node,
+    DEFAULT_BUDGET_CAP_MICRO_USD,
 };
 
 const DEFAULT_BENCH: &str = "examples/toy-bench";
 use evolve_loop::{EvolutionEngine, MockToyMutator};
 use ledger_sqlite::SqliteLedgerStore;
 use llm_router::{BudgetedLlmRouter, OpenAiCompatClient, Pricing, PromptDeduper, RouterConfig, TierBackend};
+use node_runtime::{ContainerRuntime, SnapshotExecutionNode};
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -26,6 +29,25 @@ enum Cmd {
     Run(RunArgs),
     /// Audit ledger/marks/grid consistency of an existing database.
     Audit(AuditArgs),
+    /// Export a Markdown experiment report and best-candidate code diff.
+    Report(ReportArgs),
+}
+
+#[derive(Clone, Copy, ValueEnum, Debug, PartialEq, Eq)]
+enum SandboxBackend {
+    /// Kernel-isolated Docker/Podman container (recommended for untrusted LLM mutations).
+    Container,
+    /// Lightweight local process sandbox (trusted dev/CI only).
+    Local,
+    /// Use container if Docker/Podman is available on PATH, otherwise fall back to local with a warning.
+    Auto,
+}
+
+#[derive(Clone, Copy, ValueEnum, Debug, PartialEq, Eq)]
+enum RuntimeChoice {
+    Auto,
+    Docker,
+    Podman,
 }
 
 #[derive(Args)]
@@ -72,6 +94,28 @@ struct RunArgs {
     /// hidden reasoning tokens count against it and too-small values can cause upstream 500s.
     #[arg(long, default_value_t = 4096)]
     max_output_tokens: u32,
+    /// Sandbox isolation backend: `container` (Docker/Podman, recommended for untrusted code),
+    /// `local` (process-level), or `auto` (container if available, else local with warning).
+    #[arg(long, value_enum, default_value_t = SandboxBackend::Local)]
+    sandbox: SandboxBackend,
+    /// Container engine when `--sandbox container|auto` is active.
+    #[arg(long, value_enum, default_value_t = RuntimeChoice::Auto)]
+    container_runtime: RuntimeChoice,
+    /// Container image with Python 3 installed.
+    #[arg(long, default_value = "python:3.12-slim")]
+    container_image: String,
+    /// Container cgroup memory limit (e.g. `256m`).
+    #[arg(long, default_value = "256m")]
+    container_memory: String,
+    /// Container CPU quota (e.g. `1.0`).
+    #[arg(long, default_value = "1.0")]
+    container_cpus: String,
+    /// Container PIDs limit (fork-bomb protection).
+    #[arg(long, default_value_t = 64)]
+    container_pids_limit: u32,
+    /// Non-root uid:gid inside the container.
+    #[arg(long, default_value = "65534:65534")]
+    container_user: String,
 }
 
 #[derive(Args)]
@@ -82,6 +126,22 @@ struct AuditArgs {
     run_id: String,
     #[arg(long)]
     max_budget_usd: Option<String>,
+}
+
+#[derive(Args)]
+struct ReportArgs {
+    #[arg(long, default_value = "evolve-run.db")]
+    db: PathBuf,
+    #[arg(long)]
+    run_id: String,
+    #[arg(long)]
+    max_budget_usd: Option<String>,
+    /// Write Markdown report to this file (otherwise prints to stdout).
+    #[arg(long)]
+    out: Option<PathBuf>,
+    /// Optional path to write structured JSON report data (for plotting/reproducibility).
+    #[arg(long)]
+    json_out: Option<PathBuf>,
 }
 
 fn print_json<T: serde::Serialize>(label: &str, value: &T) {
@@ -117,7 +177,65 @@ async fn run(args: RunArgs) -> Result<bool, String> {
         return Err(format!("bench dir {} does not exist", args.bench_dir.display()));
     };
     let bench = load_bench(&bench_dir, &args.python).map_err(|e| e.to_string())?;
-    let node = Arc::new(toy_node(&args.work_dir, &args.python).map_err(|e| e.to_string())?);
+    let resolve_rt = || match args.container_runtime {
+        RuntimeChoice::Auto => ContainerRuntime::detect(),
+        RuntimeChoice::Docker => Ok(ContainerRuntime::Docker),
+        RuntimeChoice::Podman => Ok(ContainerRuntime::Podman),
+    };
+    let node: Arc<dyn SnapshotExecutionNode> = match args.sandbox {
+        SandboxBackend::Container => {
+            let rt = resolve_rt().map_err(|e| e.to_string())?;
+            println!(
+                "sandbox=container runtime={} image={} mem={} cpus={} pids={} user={}",
+                rt.binary(),
+                args.container_image,
+                args.container_memory,
+                args.container_cpus,
+                args.container_pids_limit,
+                args.container_user
+            );
+            Arc::new(
+                container_node(
+                    &args.work_dir,
+                    rt,
+                    args.container_image.clone(),
+                    args.container_memory.clone(),
+                    args.container_cpus.clone(),
+                    args.container_pids_limit,
+                    args.container_user.clone(),
+                )
+                .map_err(|e| e.to_string())?,
+            )
+        }
+        SandboxBackend::Auto => match resolve_rt() {
+            Ok(rt) => {
+                println!(
+                    "sandbox=container(auto) runtime={} image={}",
+                    rt.binary(),
+                    args.container_image
+                );
+                Arc::new(
+                    container_node(
+                        &args.work_dir,
+                        rt,
+                        args.container_image.clone(),
+                        args.container_memory.clone(),
+                        args.container_cpus.clone(),
+                        args.container_pids_limit,
+                        args.container_user.clone(),
+                    )
+                    .map_err(|e| e.to_string())?,
+                )
+            }
+            Err(_) => {
+                eprintln!("warning: Docker/Podman not found; falling back to process-level LocalSandboxNode (not a kernel boundary)");
+                Arc::new(toy_node(&args.work_dir, &args.python).map_err(|e| e.to_string())?)
+            }
+        },
+        SandboxBackend::Local => {
+            Arc::new(toy_node(&args.work_dir, &args.python).map_err(|e| e.to_string())?)
+        }
+    };
     let ledger: Arc<dyn BudgetLedger> = Arc::new(store.clone());
 
     let mut retries_override = None;
@@ -201,12 +319,38 @@ async fn audit(args: AuditArgs) -> Result<bool, String> {
     Ok(report.violations.is_empty())
 }
 
+async fn report(args: ReportArgs) -> Result<bool, String> {
+    let limit = args.max_budget_usd.as_deref().map(parse_usd).transpose()?;
+    let store = SqliteLedgerStore::open(&args.db).map_err(|e| e.to_string())?;
+    let data = store.run_report_data(&args.run_id, limit).await.map_err(|e| e.to_string())?;
+    let md = render_markdown(&data);
+    if let Some(path) = &args.out {
+        if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        std::fs::write(path, &md).map_err(|e| e.to_string())?;
+        println!("wrote markdown report to {}", path.display());
+    } else {
+        print!("{md}");
+    }
+    if let Some(json_path) = &args.json_out {
+        if let Some(parent) = json_path.parent().filter(|p| !p.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        let json = serde_json::to_string_pretty(&data).map_err(|e| e.to_string())?;
+        std::fs::write(json_path, json).map_err(|e| e.to_string())?;
+        println!("wrote json report to {}", json_path.display());
+    }
+    Ok(data.audit.violations.is_empty())
+}
+
 #[tokio::main]
 async fn main() -> ExitCode {
     let cli = Cli::parse();
     let result = match cli.cmd {
         Cmd::Run(a) => run(a).await,
         Cmd::Audit(a) => audit(a).await,
+        Cmd::Report(a) => report(a).await,
     };
     match result {
         Ok(true) => ExitCode::SUCCESS,

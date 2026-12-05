@@ -1,10 +1,10 @@
 use crate::prompt::{build_repair_prompt, build_user_prompt, payload_files, system_prompt};
 use core_contracts::{
-    ArtifactPayload, ArtifactType, ContractError, EvolutionArchive, ExecutionNode, LlmClient,
+    ArtifactPayload, ArtifactType, ContractError, EvolutionArchive, LlmClient,
     LlmRequest, LlmResponse, LlmTier, Mark, PolicyGrant, VerifierSpec,
 };
 use ledger_sqlite::SqliteLedgerStore;
-use node_runtime::{apply_patch, files_sha256, LocalSandboxNode};
+use node_runtime::{apply_patch, files_sha256, SnapshotExecutionNode};
 use serde::Serialize;
 use std::collections::{BTreeMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -77,7 +77,7 @@ pub struct RunReport {
 pub struct EvolutionEngine {
     cfg: EngineConfig,
     store: SqliteLedgerStore,
-    node: Arc<LocalSandboxNode>,
+    node: Arc<dyn SnapshotExecutionNode>,
     llm: Arc<dyn LlmClient>,
     stop: AtomicBool,
     champion: tokio::sync::Mutex<Option<Champion>>,
@@ -99,7 +99,7 @@ impl EvolutionEngine {
     pub fn new(
         cfg: EngineConfig,
         store: SqliteLedgerStore,
-        node: Arc<LocalSandboxNode>,
+        node: Arc<dyn SnapshotExecutionNode>,
         llm: Arc<dyn LlmClient>,
     ) -> Arc<Self> {
         Arc::new(Self {
