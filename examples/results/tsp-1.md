@@ -99,7 +99,8 @@
 +
 +            if not improved:
 +                for i in range(n):
-+                    p, v, q = tour[i - 1], tour[i], tour[(i + 1) % n]\n                    rem_gain = dists[p][v] + dists[v][q] - dists[p][q]
++                    p, v, q = tour[i - 1], tour[i], tour[(i + 1) % n]
++                    rem_gain = dists[p][v] + dists[v][q] - dists[p][q]
 +                    for j in range(n - 1):
 +                        c, d = tour[j], tour[(j + 1) % n]
 +                        if c == v or d == v or c == p:
