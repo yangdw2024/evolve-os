@@ -2,7 +2,10 @@
 
 use crate::engine::EngineConfig;
 use core_contracts::{ContractError, MicroUsd, PolicyGrant, VerifierSpec};
-use node_runtime::{LocalSandboxConfig, LocalSandboxNode};
+use node_runtime::{
+    ContainerRuntime, ContainerSandboxConfig, ContainerSandboxNode, LocalSandboxConfig,
+    LocalSandboxNode,
+};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -115,6 +118,34 @@ pub fn toy_node(work_dir: &Path, python: &str) -> Result<LocalSandboxNode, Contr
         ".".into(),
     ]);
     LocalSandboxNode::new(cfg)
+}
+
+/// Containerized sandbox node (Docker/Podman) with kernel network/FS/cgroup isolation.
+#[allow(clippy::too_many_arguments)]
+pub fn container_node(
+    work_dir: &Path,
+    runtime: ContainerRuntime,
+    image: String,
+    memory_limit: String,
+    cpu_limit: String,
+    pids_limit: u32,
+    user: String,
+) -> Result<ContainerSandboxNode, ContractError> {
+    let mut cfg = ContainerSandboxConfig::new("container-sandbox-0", PathBuf::from(work_dir), runtime);
+    cfg.image = image;
+    cfg.memory_limit = memory_limit;
+    cfg.cpu_limit = cpu_limit;
+    cfg.pids_limit = pids_limit;
+    cfg.user = user;
+    cfg.build_cmd = Some(vec![
+        cfg.container_python.clone(),
+        "-I".into(),
+        "-m".into(),
+        "compileall".into(),
+        "-q".into(),
+        ".".into(),
+    ]);
+    ContainerSandboxNode::new(cfg)
 }
 
 pub fn engine_config(

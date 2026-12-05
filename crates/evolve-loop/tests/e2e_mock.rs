@@ -68,6 +68,16 @@ async fn two_islands_evolve_blacklist_overfit_and_audit_clean() {
     assert!(audit.released_reservations >= 1, "transient calls must release");
     assert_eq!(audit.llm_spent_micro_usd, store.total_spent(&run_id).await.unwrap());
     assert!(audit.llm_spent_micro_usd > 0);
+
+    // Verify `evolve report` data and Markdown rendering include summary, holdout, cost & diff.
+    let rdata = store.run_report_data(&run_id, Some(500_000)).await.unwrap();
+    assert!(rdata.seed.is_some() && rdata.best.is_some());
+    assert!(!rdata.cost_curve.is_empty());
+    let md = evolve_loop::report::render_markdown(&rdata);
+    assert!(md.contains("# Evolution Experiment Report:"));
+    assert!(md.contains("## Best Candidate Diff"));
+    assert!(md.contains("```diff"));
+    assert!(md.contains("## Holdout Gate Evaluations"));
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
