@@ -180,3 +180,34 @@ async fn unknown_snapshot_is_not_found() {
         .unwrap_err();
     assert!(matches!(err, ContractError::NotFound(_)));
 }
+
+#[tokio::test]
+async fn grandchild_process_tree_is_killed_on_timeout() {
+    let (node, sha) = node("treekill");
+    let p = patch(
+        "    return n % 3 == 0",
+        "    import subprocess, sys, time\n    subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])\n    time.sleep(30)\n    return True",
+    );
+    let started = Instant::now();
+    let err = node.eval_candidate("c-tree", &sha, &p, &verifier(false), &grant(2)).await.unwrap_err();
+    assert!(matches!(err, ContractError::PolicyViolation(_)), "{err:?}");
+    assert!(started.elapsed().as_secs() < 8, "grandchild kill took too long: {:?}", started.elapsed());
+}
+
+#[tokio::test]
+async fn oversized_build_output_is_rejected_by_policy() {
+    let root = std::env::temp_dir().join(format!("evolve-node-test-oversize-{}", std::process::id()));
+    let mut cfg = LocalSandboxConfig::new("test-oversize", &root);
+    cfg.max_artifact_bytes = 256;
+    cfg.build_cmd = Some(vec![
+        python(),
+        "-c".into(),
+        "open('blob.bin', 'wb').write(b'x' * 2048)".into(),
+    ]);
+    let node = LocalSandboxNode::new(cfg).unwrap();
+    let mut files = BTreeMap::new();
+    files.insert("solution.py".to_string(), "def classify(n):\n    return False\n".to_string());
+    let sha = node.register_snapshot(&files).unwrap();
+    let err = node.eval_candidate("c-big", &sha, "", &verifier(false), &grant(5)).await.unwrap_err();
+    assert!(matches!(err, ContractError::PolicyViolation(ref m) if m.contains("exceeds")), "{err:?}");
+}
