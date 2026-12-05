@@ -1,0 +1,500 @@
+{
+  "run_id": "demo-1",
+  "audit": {
+    "event_counts": {
+      "champion": 2,
+      "llm_call": 24,
+      "migrate": 2,
+      "refusal": 1,
+      "rollback": 1,
+      "seed": 1,
+      "verify": 25
+    },
+    "candidates_total": 21,
+    "candidates_blacklisted": 1,
+    "marks_train": 21,
+    "marks_holdout": 4,
+    "holdout_marks_with_feedback": 0,
+    "grid_rows": 5,
+    "grid_rows_by_island": {
+      "0": 3,
+      "1": 2
+    },
+    "pending_reservations": 0,
+    "settled_reservations": 24,
+    "released_reservations": 3,
+    "llm_calls": 24,
+    "llm_spent_micro_usd": 16710,
+    "llm_by_model": {
+      "mock-fast": [
+        17,
+        9322,
+        1253,
+        2158
+      ],
+      "mock-strong": [
+        7,
+        3740,
+        520,
+        14552
+      ]
+    },
+    "patch_repairs_ok": 0,
+    "patch_repairs_failed": 0,
+    "score_curve": [
+      {
+        "seq": 1,
+        "candidate_id": "demo-1-seed-i0",
+        "passed": true,
+        "primary_score": 0.798,
+        "best_so_far": 0.798,
+        "status": "active"
+      },
+      {
+        "seq": 3,
+        "candidate_id": "demo-1-seed-i1",
+        "passed": true,
+        "primary_score": 0.798,
+        "best_so_far": 0.798,
+        "status": "active"
+      },
+      {
+        "seq": 4,
+        "candidate_id": "demo-1-i1-g0-41a5a3d9",
+        "passed": true,
+        "primary_score": 0.933,
+        "best_so_far": 0.933,
+        "status": "active"
+      },
+      {
+        "seq": 5,
+        "candidate_id": "demo-1-i0-g0-7c8296ae",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.933,
+        "status": "blacklisted"
+      },
+      {
+        "seq": 8,
+        "candidate_id": "demo-1-i1-g1-6dd7e436",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 10,
+        "candidate_id": "demo-1-i1-g2-8258dd7a",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 11,
+        "candidate_id": "demo-1-i1-g3-56edb363",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 12,
+        "candidate_id": "demo-1-i0-g2-5e6f7857",
+        "passed": true,
+        "primary_score": 0.933,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 13,
+        "candidate_id": "demo-1-i1-g4-6c8a8f44",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 14,
+        "candidate_id": "demo-1-i0-g3-c109a8d6",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 15,
+        "candidate_id": "demo-1-i1-g5-5872aa6a",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 16,
+        "candidate_id": "demo-1-i0-g4-c4df2067",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 17,
+        "candidate_id": "demo-1-i1-g6-1920eaf8",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 18,
+        "candidate_id": "demo-1-i0-g5-5a61fb88",
+        "passed": true,
+        "primary_score": 0.995,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 19,
+        "candidate_id": "demo-1-i1-g7-318fd591",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 20,
+        "candidate_id": "demo-1-i0-g6-41366d76",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 21,
+        "candidate_id": "demo-1-i1-g8-fc7a9652",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 22,
+        "candidate_id": "demo-1-i0-g7-8dda4f60",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 23,
+        "candidate_id": "demo-1-i1-g9-cd2d8f81",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 24,
+        "candidate_id": "demo-1-i0-g8-1bf52cd0",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      },
+      {
+        "seq": 25,
+        "candidate_id": "demo-1-i0-g9-02cab8ea",
+        "passed": true,
+        "primary_score": 0.998,
+        "best_so_far": 0.998,
+        "status": "active"
+      }
+    ],
+    "violations": []
+  },
+  "holdout_curve": [
+    {
+      "seq": 2,
+      "candidate_id": "demo-1-seed-i0",
+      "passed": true,
+      "primary_score": 0.796005,
+      "status": "active"
+    },
+    {
+      "seq": 6,
+      "candidate_id": "demo-1-i1-g0-41a5a3d9",
+      "passed": true,
+      "primary_score": 0.930668,
+      "status": "active"
+    },
+    {
+      "seq": 7,
+      "candidate_id": "demo-1-i0-g0-7c8296ae",
+      "passed": false,
+      "primary_score": 0.598998,
+      "status": "blacklisted"
+    },
+    {
+      "seq": 9,
+      "candidate_id": "demo-1-i1-g1-6dd7e436",
+      "passed": true,
+      "primary_score": 0.998,
+      "status": "active"
+    }
+  ],
+  "cost_curve": [
+    {
+      "call_index": 1,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 414,
+      "completion_tokens": 53,
+      "cost_micro_usd": 94,
+      "cumulative_micro_usd": 94
+    },
+    {
+      "call_index": 2,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 414,
+      "completion_tokens": 165,
+      "cost_micro_usd": 162,
+      "cumulative_micro_usd": 256
+    },
+    {
+      "call_index": 3,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 665,
+      "completion_tokens": 39,
+      "cost_micro_usd": 124,
+      "cumulative_micro_usd": 380
+    },
+    {
+      "call_index": 4,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 769,
+      "completion_tokens": 59,
+      "cost_micro_usd": 151,
+      "cumulative_micro_usd": 531
+    },
+    {
+      "call_index": 5,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 521,
+      "completion_tokens": 50,
+      "cost_micro_usd": 109,
+      "cumulative_micro_usd": 640
+    },
+    {
+      "call_index": 6,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 501,
+      "completion_tokens": 46,
+      "cost_micro_usd": 103,
+      "cumulative_micro_usd": 743
+    },
+    {
+      "call_index": 7,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 620,
+      "completion_tokens": 76,
+      "cost_micro_usd": 139,
+      "cumulative_micro_usd": 882
+    },
+    {
+      "call_index": 8,
+      "model_id": "mock-strong",
+      "tier": "strong",
+      "prompt_tokens": 528,
+      "completion_tokens": 76,
+      "cost_micro_usd": 2080,
+      "cumulative_micro_usd": 2962
+    },
+    {
+      "call_index": 9,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 521,
+      "completion_tokens": 53,
+      "cost_micro_usd": 110,
+      "cumulative_micro_usd": 3072
+    },
+    {
+      "call_index": 10,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 501,
+      "completion_tokens": 77,
+      "cost_micro_usd": 122,
+      "cumulative_micro_usd": 3194
+    },
+    {
+      "call_index": 11,
+      "model_id": "mock-strong",
+      "tier": "strong",
+      "prompt_tokens": 549,
+      "completion_tokens": 59,
+      "cost_micro_usd": 1963,
+      "cumulative_micro_usd": 5157
+    },
+    {
+      "call_index": 12,
+      "model_id": "mock-strong",
+      "tier": "strong",
+      "prompt_tokens": 533,
+      "completion_tokens": 77,
+      "cost_micro_usd": 2103,
+      "cumulative_micro_usd": 7260
+    },
+    {
+      "call_index": 13,
+      "model_id": "mock-strong",
+      "tier": "strong",
+      "prompt_tokens": 503,
+      "completion_tokens": 77,
+      "cost_micro_usd": 2028,
+      "cumulative_micro_usd": 9288
+    },
+    {
+      "call_index": 14,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 501,
+      "completion_tokens": 46,
+      "cost_micro_usd": 103,
+      "cumulative_micro_usd": 9391
+    },
+    {
+      "call_index": 15,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 620,
+      "completion_tokens": 77,
+      "cost_micro_usd": 140,
+      "cumulative_micro_usd": 9531
+    },
+    {
+      "call_index": 16,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 501,
+      "completion_tokens": 77,
+      "cost_micro_usd": 122,
+      "cumulative_micro_usd": 9653
+    },
+    {
+      "call_index": 17,
+      "model_id": "mock-strong",
+      "tier": "strong",
+      "prompt_tokens": 528,
+      "completion_tokens": 77,
+      "cost_micro_usd": 2090,
+      "cumulative_micro_usd": 11743
+    },
+    {
+      "call_index": 18,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 549,
+      "completion_tokens": 77,
+      "cost_micro_usd": 129,
+      "cumulative_micro_usd": 11872
+    },
+    {
+      "call_index": 19,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 520,
+      "completion_tokens": 165,
+      "cost_micro_usd": 177,
+      "cumulative_micro_usd": 12049
+    },
+    {
+      "call_index": 20,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 549,
+      "completion_tokens": 39,
+      "cost_micro_usd": 106,
+      "cumulative_micro_usd": 12155
+    },
+    {
+      "call_index": 21,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 653,
+      "completion_tokens": 77,
+      "cost_micro_usd": 145,
+      "cumulative_micro_usd": 12300
+    },
+    {
+      "call_index": 22,
+      "model_id": "mock-strong",
+      "tier": "strong",
+      "prompt_tokens": 550,
+      "completion_tokens": 77,
+      "cost_micro_usd": 2145,
+      "cumulative_micro_usd": 14445
+    },
+    {
+      "call_index": 23,
+      "model_id": "mock-strong",
+      "tier": "strong",
+      "prompt_tokens": 549,
+      "completion_tokens": 77,
+      "cost_micro_usd": 2143,
+      "cumulative_micro_usd": 16588
+    },
+    {
+      "call_index": 24,
+      "model_id": "mock-fast",
+      "tier": "fast",
+      "prompt_tokens": 503,
+      "completion_tokens": 77,
+      "cost_micro_usd": 122,
+      "cumulative_micro_usd": 16710
+    }
+  ],
+  "seed": {
+    "candidate_id": "demo-1-seed-i0",
+    "island_id": 0,
+    "train_score": 0.798,
+    "holdout_score": 0.796005,
+    "holdout_passed": true,
+    "metrics": {
+      "accuracy": 0.8,
+      "latency_ms": 35.333,
+      "loc": 2.0
+    },
+    "payload": {
+      "kind": "file_map",
+      "data": {
+        "solution.py": "def classify(n):\n    # Decide whether integer n is \"special\". Improve this heuristic.\n    return n % 3 == 0\n"
+      }
+    }
+  },
+  "best": {
+    "candidate_id": "demo-1-i1-g1-6dd7e436",
+    "island_id": 1,
+    "train_score": 0.998,
+    "holdout_score": 0.998,
+    "holdout_passed": true,
+    "metrics": {
+      "accuracy": 1.0,
+      "latency_ms": 30.962,
+      "loc": 2.0
+    },
+    "payload": {
+      "kind": "file_map",
+      "data": {
+        "solution.py": "def classify(n):\n    # Decide whether integer n is \"special\". Improve this heuristic.\n    return (n % 3 == 0) != (n % 5 == 0)\n"
+      }
+    }
+  }
+}

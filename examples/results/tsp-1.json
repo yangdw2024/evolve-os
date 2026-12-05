@@ -1,0 +1,320 @@
+{
+  "run_id": "tsp-1",
+  "audit": {
+    "event_counts": {
+      "champion": 4,
+      "llm_call": 11,
+      "migrate": 1,
+      "patch_repair": 1,
+      "seed": 1,
+      "verify": 17
+    },
+    "candidates_total": 12,
+    "candidates_blacklisted": 0,
+    "marks_train": 12,
+    "marks_holdout": 5,
+    "holdout_marks_with_feedback": 0,
+    "grid_rows": 7,
+    "grid_rows_by_island": {
+      "0": 3,
+      "1": 4
+    },
+    "pending_reservations": 0,
+    "settled_reservations": 11,
+    "released_reservations": 0,
+    "llm_calls": 11,
+    "llm_spent_micro_usd": 50854,
+    "llm_by_model": {
+      "claude-sonnet-5-5-medium": [
+        2,
+        5672,
+        854,
+        29826
+      ],
+      "gemini-3.8-flash-low": [
+        9,
+        16844,
+        6388,
+        21028
+      ]
+    },
+    "patch_repairs_ok": 1,
+    "patch_repairs_failed": 0,
+    "score_curve": [
+      {
+        "seq": 1,
+        "candidate_id": "tsp-1-seed-i0",
+        "passed": true,
+        "primary_score": 0.312681,
+        "best_so_far": 0.312681,
+        "status": "active"
+      },
+      {
+        "seq": 3,
+        "candidate_id": "tsp-1-seed-i1",
+        "passed": true,
+        "primary_score": 0.312681,
+        "best_so_far": 0.312681,
+        "status": "active"
+      },
+      {
+        "seq": 4,
+        "candidate_id": "tsp-1-i1-g0-39a78a07",
+        "passed": true,
+        "primary_score": 1.194612,
+        "best_so_far": 1.194612,
+        "status": "active"
+      },
+      {
+        "seq": 6,
+        "candidate_id": "tsp-1-i0-g0-cf485925",
+        "passed": true,
+        "primary_score": 1.194612,
+        "best_so_far": 1.194612,
+        "status": "active"
+      },
+      {
+        "seq": 7,
+        "candidate_id": "tsp-1-i1-g1-48e71ea6",
+        "passed": true,
+        "primary_score": 1.197446,
+        "best_so_far": 1.197446,
+        "status": "active"
+      },
+      {
+        "seq": 9,
+        "candidate_id": "tsp-1-i0-g1-b8f7522b",
+        "passed": true,
+        "primary_score": 1.199646,
+        "best_so_far": 1.199646,
+        "status": "active"
+      },
+      {
+        "seq": 11,
+        "candidate_id": "tsp-1-i1-g2-8d88cbfe",
+        "passed": true,
+        "primary_score": 1.201423,
+        "best_so_far": 1.201423,
+        "status": "active"
+      },
+      {
+        "seq": 13,
+        "candidate_id": "tsp-1-i1-g3-67c57be4",
+        "passed": true,
+        "primary_score": 1.190198,
+        "best_so_far": 1.201423,
+        "status": "active"
+      },
+      {
+        "seq": 14,
+        "candidate_id": "tsp-1-i0-g2-a7812206",
+        "passed": true,
+        "primary_score": 1.199712,
+        "best_so_far": 1.201423,
+        "status": "active"
+      },
+      {
+        "seq": 15,
+        "candidate_id": "tsp-1-i1-g4-eec10d3d",
+        "passed": true,
+        "primary_score": 1.201041,
+        "best_so_far": 1.201423,
+        "status": "active"
+      },
+      {
+        "seq": 16,
+        "candidate_id": "tsp-1-i0-g3-37731100",
+        "passed": true,
+        "primary_score": 1.20013,
+        "best_so_far": 1.201423,
+        "status": "active"
+      },
+      {
+        "seq": 17,
+        "candidate_id": "tsp-1-i0-g4-12e59093",
+        "passed": true,
+        "primary_score": 1.199387,
+        "best_so_far": 1.201423,
+        "status": "active"
+      }
+    ],
+    "violations": []
+  },
+  "holdout_curve": [
+    {
+      "seq": 2,
+      "candidate_id": "tsp-1-seed-i0",
+      "passed": false,
+      "primary_score": 0.279397,
+      "status": "active"
+    },
+    {
+      "seq": 5,
+      "candidate_id": "tsp-1-i1-g0-39a78a07",
+      "passed": true,
+      "primary_score": 1.205598,
+      "status": "active"
+    },
+    {
+      "seq": 8,
+      "candidate_id": "tsp-1-i1-g1-48e71ea6",
+      "passed": true,
+      "primary_score": 1.205976,
+      "status": "active"
+    },
+    {
+      "seq": 10,
+      "candidate_id": "tsp-1-i0-g1-b8f7522b",
+      "passed": true,
+      "primary_score": 1.207955,
+      "status": "active"
+    },
+    {
+      "seq": 12,
+      "candidate_id": "tsp-1-i1-g2-8d88cbfe",
+      "passed": true,
+      "primary_score": 1.215537,
+      "status": "active"
+    }
+  ],
+  "cost_curve": [
+    {
+      "call_index": 1,
+      "model_id": "gemini-3.8-flash-low",
+      "tier": "fast",
+      "prompt_tokens": 841,
+      "completion_tokens": 486,
+      "cost_micro_usd": 1468,
+      "cumulative_micro_usd": 1468
+    },
+    {
+      "call_index": 2,
+      "model_id": "gemini-3.8-flash-low",
+      "tier": "fast",
+      "prompt_tokens": 841,
+      "completion_tokens": 676,
+      "cost_micro_usd": 1943,
+      "cumulative_micro_usd": 3411
+    },
+    {
+      "call_index": 3,
+      "model_id": "gemini-3.8-flash-low",
+      "tier": "fast",
+      "prompt_tokens": 1470,
+      "completion_tokens": 447,
+      "cost_micro_usd": 1559,
+      "cumulative_micro_usd": 4970
+    },
+    {
+      "call_index": 4,
+      "model_id": "gemini-3.8-flash-low",
+      "tier": "fast",
+      "prompt_tokens": 1939,
+      "completion_tokens": 492,
+      "cost_micro_usd": 1812,
+      "cumulative_micro_usd": 6782
+    },
+    {
+      "call_index": 5,
+      "model_id": "gemini-3.8-flash-low",
+      "tier": "fast",
+      "prompt_tokens": 1431,
+      "completion_tokens": 1472,
+      "cost_micro_usd": 4110,
+      "cumulative_micro_usd": 10892
+    },
+    {
+      "call_index": 6,
+      "model_id": "gemini-3.8-flash-low",
+      "tier": "fast",
+      "prompt_tokens": 2273,
+      "completion_tokens": 1755,
+      "cost_micro_usd": 5070,
+      "cumulative_micro_usd": 15962
+    },
+    {
+      "call_index": 7,
+      "model_id": "claude-sonnet-5-5-medium",
+      "tier": "strong",
+      "prompt_tokens": 2471,
+      "completion_tokens": 471,
+      "cost_micro_usd": 14478,
+      "cumulative_micro_usd": 30440
+    },
+    {
+      "call_index": 8,
+      "model_id": "gemini-3.8-flash-low",
+      "tier": "fast",
+      "prompt_tokens": 2475,
+      "completion_tokens": 148,
+      "cost_micro_usd": 1113,
+      "cumulative_micro_usd": 31553
+    },
+    {
+      "call_index": 9,
+      "model_id": "gemini-3.8-flash-low",
+      "tier": "fast",
+      "prompt_tokens": 2913,
+      "completion_tokens": 524,
+      "cost_micro_usd": 2184,
+      "cumulative_micro_usd": 33737
+    },
+    {
+      "call_index": 10,
+      "model_id": "claude-sonnet-5-5-medium",
+      "tier": "strong",
+      "prompt_tokens": 3201,
+      "completion_tokens": 383,
+      "cost_micro_usd": 15348,
+      "cumulative_micro_usd": 49085
+    },
+    {
+      "call_index": 11,
+      "model_id": "gemini-3.8-flash-low",
+      "tier": "fast",
+      "prompt_tokens": 2661,
+      "completion_tokens": 388,
+      "cost_micro_usd": 1769,
+      "cumulative_micro_usd": 50854
+    }
+  ],
+  "seed": {
+    "candidate_id": "tsp-1-seed-i0",
+    "island_id": 0,
+    "train_score": 0.312681,
+    "holdout_score": 0.279397,
+    "holdout_passed": false,
+    "metrics": {
+      "latency_ms": 30.303,
+      "loc": 5.0,
+      "mean_ratio": 0.313681,
+      "min_ratio": 0.203117
+    },
+    "payload": {
+      "kind": "file_map",
+      "data": {
+        "solution.py": "def solve(points):\n    \"\"\"Return a visiting order for a closed tour over `points` (list of (x, y) tuples).\n\n    Must return a permutation of range(len(points)). Shorter tours score higher.\n    \"\"\"\n    return list(range(len(points)))\n"
+      }
+    }
+  },
+  "best": {
+    "candidate_id": "tsp-1-i1-g2-8d88cbfe",
+    "island_id": 1,
+    "train_score": 1.201423,
+    "holdout_score": 1.215537,
+    "holdout_passed": true,
+    "metrics": {
+      "latency_ms": 166.707,
+      "loc": 54.0,
+      "mean_ratio": 1.212223,
+      "min_ratio": 1.091496
+    },
+    "payload": {
+      "kind": "file_map",
+      "data": {
+        "solution.py": "def solve(points):\n    \"\"\"Return a visiting order for a closed tour over `points` (list of (x, y) tuples).\n\n    Must return a permutation of range(len(points)). Shorter tours score higher.\n    \"\"\"\n    n = len(points)\n    if n <= 3:\n        return list(range(n))\n\n    dists = [[((p1[0] - p2[0])**2 + (p1[1] - p2[1])**2)**0.5 for p2 in points] for p1 in points]\n\n    best_tour = None\n    best_len = float('inf')\n\n    for start in range(min(n, 12)):\n        unvisited = set(range(n))\n        curr = start\n        unvisited.remove(curr)\n        tour = [curr]\n        while unvisited:\n            curr = min(unvisited, key=lambda nxt: dists[curr][nxt])\n            unvisited.remove(curr)\n            tour.append(curr)\n\n        improved = True\n        while improved:\n            improved = False\n            for i in range(n - 1):\n                a, b = tour[i], tour[i + 1]\n                for j in range(i + 2, n if i > 0 else n - 1):\n                    c, d = tour[j], tour[(j + 1) % n]\n                    if dists[a][c] + dists[b][d] < dists[a][b] + dists[c][d] - 1e-9:\n                        tour[i + 1:j + 1] = reversed(tour[i + 1:j + 1])\n                        improved = True
+                        break\n                if improved:\n                    break\n\n            if not improved:\n                for i in range(n):\n                    p, v, q = tour[i - 1], tour[i], tour[(i + 1) % n]\n                    rem_gain = dists[p][v] + dists[v][q] - dists[p][q]\n                    for j in range(n - 1):\n                        c, d = tour[j], tour[(j + 1) % n]\n                        if c == v or d == v or c == p:\n                            continue\n                        ins_cost = dists[c][v] + dists[v][d] - dists[c][d]\n                        if ins_cost < rem_gain - 1e-9:\n                            tour.pop(i)\n                            ins_pos = tour.index(c) + 1\n                            tour.insert(ins_pos, v)\n                            improved = True\n                            break\n                    if improved:\n                        break\n\n        t_len = sum(dists[tour[i]][tour[(i + 1) % n]] for i in range(n))\n        if t_len < best_len:\n            best_len = t_len\n            best_tour = tour\n\n    return best_tour\n"
+      }
+    }
+  }
+}
