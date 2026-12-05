@@ -267,7 +267,7 @@ dependencies = [
 
 [[package]]
 name = "evolve-os"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "clap",
@@ -283,7 +283,7 @@ dependencies = [
 
 [[package]]
 name = "evolveos-core-contracts"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "serde",
@@ -292,7 +292,7 @@ dependencies = [
 
 [[package]]
 name = "evolveos-ledger-sqlite"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "evolveos-core-contracts",
@@ -308,7 +308,7 @@ dependencies = [
 
 [[package]]
 name = "evolveos-llm-router"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "evolveos-core-contracts",
@@ -324,7 +324,7 @@ dependencies = [
 
 [[package]]
 name = "evolveos-node-runtime"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "evolveos-core-contracts",
