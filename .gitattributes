@@ -1,0 +1,4 @@
+examples/** linguist-vendored
+npm/** linguist-vendored
+*.svg linguist-generated
+*.png binary
