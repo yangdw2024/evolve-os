@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite it as below."
+type: software
+title: "evolve-os"
+version: "0.2.0"
+date-released: "2026-12-07"
+license: "MIT"
+repository-code: "https://github.com/yangdw2024/evolve-os"
+url: "https://github.com/yangdw2024/evolve-os"
+authors:
+  - family-names: "Yang"
+    given-names: "dw"
+    orcid: "https://orcid.org/0009-0006-6247-4924"
+abstract: "Local self-evolving code loop in Rust: multi-island MAP-Elites search with budget-guarded LLMs, two-stage sandboxed evaluation and holdout-gated rollback."
+keywords:
+  - "ai-agent"
+  - "alphaevolve"
+  - "evolutionary-algorithms"
+  - "map-elites"
+  - "rust"
+  - "sqlite"
