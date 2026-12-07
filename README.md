@@ -1,5 +1,7 @@
 # evolve-os
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24932709.svg)](https://doi.org/10.5281/zenodo.24932709)
+
 A local, contract-first **self-evolving algorithm & code research platform** in Rust (AlphaEvolve-style):
 multiple islands of candidates evolve through LLM-proposed `SEARCH/REPLACE` patches,
 are evaluated inside kernel-isolated **Docker/Podman containers** (or a local process sandbox for trusted dev),
