@@ -17,7 +17,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 #[derive(Parser)]
-#[command(name = "evolve", about = "evolve-os local self-evolution loop (MVP)")]
+#[command(name = "evolve", version, about = "evolve-os local self-evolution loop (MVP)")]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
@@ -312,17 +312,29 @@ async fn run(args: RunArgs) -> Result<bool, String> {
 }
 
 async fn audit(args: AuditArgs) -> Result<bool, String> {
+    if !args.db.is_file() {
+        return Err(format!("database {} does not exist", args.db.display()));
+    }
     let limit = args.max_budget_usd.as_deref().map(parse_usd).transpose()?;
     let store = SqliteLedgerStore::open(&args.db).map_err(|e| e.to_string())?;
     let report = store.audit(&args.run_id, limit).await.map_err(|e| e.to_string())?;
+    if !store.run_exists(&args.run_id).await.map_err(|e| e.to_string())? {
+        return Err(format!("run_id '{}' not found in {}", args.run_id, args.db.display()));
+    }
     print_json("audit", &report);
     Ok(report.violations.is_empty())
 }
 
 async fn report(args: ReportArgs) -> Result<bool, String> {
+    if !args.db.is_file() {
+        return Err(format!("database {} does not exist", args.db.display()));
+    }
     let limit = args.max_budget_usd.as_deref().map(parse_usd).transpose()?;
     let store = SqliteLedgerStore::open(&args.db).map_err(|e| e.to_string())?;
     let data = store.run_report_data(&args.run_id, limit).await.map_err(|e| e.to_string())?;
+    if !store.run_exists(&args.run_id).await.map_err(|e| e.to_string())? {
+        return Err(format!("run_id '{}' not found in {}", args.run_id, args.db.display()));
+    }
     let md = render_markdown(&data);
     if let Some(path) = &args.out {
         if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {

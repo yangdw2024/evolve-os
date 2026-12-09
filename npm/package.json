@@ -1,6 +1,6 @@
 {
   "name": "evolve-os",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "evolve-os CLI (`evolve`): local self-evolving code loop with budget-guarded LLMs, sandboxed evaluation and holdout-gated rollback. Downloads the prebuilt Rust binary from GitHub Releases.",
   "bin": {
     "evolve": "bin/evolve.js"
@@ -29,5 +29,5 @@
   "publishConfig": {
     "access": "public"
   },
-  "evolveOsBinaryVersion": "0.2.0"
+  "evolveOsBinaryVersion": "0.2.1"
 }

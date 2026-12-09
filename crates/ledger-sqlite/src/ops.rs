@@ -114,6 +114,15 @@ impl SqliteLedgerStore {
         .await
     }
 
+    pub async fn run_exists(&self, run_id: &str) -> Result<bool, ContractError> {
+        let rid = run_id.to_string();
+        self.with_conn(move |conn| {
+            let n: i64 = conn.query_row("SELECT EXISTS(SELECT 1 FROM ledger_events WHERE run_id = ?1 UNION SELECT 1 FROM candidates WHERE id LIKE ?1 || '-%')", params![rid], |r| r.get(0)).map_err(map_sqlite_err)?;
+            Ok(n != 0)
+        })
+        .await
+    }
+
     pub async fn candidate_status(&self, candidate_id: &str) -> Result<Option<String>, ContractError> {
         let id = candidate_id.to_string();
         self.with_conn(move |conn| {
