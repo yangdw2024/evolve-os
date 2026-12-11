@@ -1,6 +1,7 @@
 # evolve-os
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24932709.svg)](https://doi.org/10.5281/zenodo.24932709)
+[![Release](https://img.shields.io/github/v/release/yangdw2024/evolve-os?style=flat-square&color=2563eb&label=Release)](https://github.com/yangdw2024/evolve-os/releases) [![CI](https://img.shields.io/github/actions/workflow/status/yangdw2024/evolve-os/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI)](https://github.com/yangdw2024/evolve-os/actions/workflows/ci.yml) [![Website](https://img.shields.io/badge/Website-Live_Portal-2563eb?style=flat-square&logo=githubpages&logoColor=white)](https://yangdw2024.github.io/evolve-os/) [![License](https://img.shields.io/github/license/yangdw2024/evolve-os?style=flat-square)](LICENSE) [![Platform](https://img.shields.io/badge/platform-Windows_%7C_macOS_%7C_Linux-475569?style=flat-square)](https://yangdw2024.github.io/evolve-os/)
 
 A local, contract-first **self-evolving algorithm & code research platform** in Rust (AlphaEvolve-style):
 multiple islands of candidates evolve through LLM-proposed `SEARCH/REPLACE` patches,
@@ -105,3 +106,10 @@ The default hard budget is **$0.50** per run; going above it requires `--allow-b
 ## License
 
 MIT
+
+---
+
+## Governance & Resources
+
+- **Interactive Website**: [https://yangdw2024.github.io/evolve-os/](https://yangdw2024.github.io/evolve-os/)
+- **Trust & Policies**: [Security Policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
